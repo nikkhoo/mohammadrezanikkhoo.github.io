@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Akbar Akbari — Computer Engineering / AI &amp; Robotics</title>
+<meta name="description" content="Résumé of Akbar Akbari — Computer Vision, AI &amp; Robotics developer.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #0b0f14;
+    --panel: #10161d;
+    --panel-2: #131b23;
+    --line: #23303b;
+    --text: #dbe4ea;
+    --muted: #7f909d;
+    --accent: #57e0c9;      /* detection-box teal */
+    --accent-dim: #2f8f80;
+    --tag: #f2b953;         /* confidence-tag amber */
+    --danger: #ff6b6b;
+  }
+
+  *{ box-sizing: border-box; margin:0; padding:0; }
+
+  html{ scroll-behavior:smooth; }
+
+  body{
+    background:
+      radial-gradient(1200px 600px at 15% -10%, rgba(87,224,201,0.06), transparent 60%),
+      radial-gradient(900px 500px at 100% 0%, rgba(242,185,83,0.04), transparent 55%),
+      var(--bg);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    line-height: 1.55;
+    font-size: 15.5px;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.015) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.015) 1px, transparent 1px);
+    background-size: 34px 34px;
+  }
+
+  a{ color: var(--accent); text-decoration: none; }
+  a:hover{ text-decoration: underline; }
+  a:focus-visible, button:focus-visible{ outline: 2px solid var(--accent); outline-offset: 3px; }
+
+  .wrap{ max-width: 1040px; margin: 0 auto; padding: 56px 24px 90px; }
+
+  /* ---------- HEADER ---------- */
+  header.hero{
+    position: relative;
+    border: 1px solid var(--line);
+    background: linear-gradient(180deg, var(--panel), var(--panel-2));
+    padding: 40px 36px 32px;
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  header.hero::before, header.hero::after,
+  .corner-tl, .corner-br{
+    content:"";
+  }
+  .frame-corner{
+    position:absolute; width:22px; height:22px;
+    border: 2px solid var(--accent);
+    opacity: 0.85;
+  }
+  .fc-tl{ top:10px; left:10px; border-right:none; border-bottom:none; }
+  .fc-tr{ top:10px; right:10px; border-left:none; border-bottom:none; }
+  .fc-bl{ bottom:10px; left:10px; border-right:none; border-top:none; }
+  .fc-br{ bottom:10px; right:10px; border-left:none; border-top:none; }
+
+  .eyebrow{
+    font-family:'JetBrains Mono', monospace;
+    font-size: 11.5px;
+    letter-spacing: 0.12em;
+    color: var(--accent);
+    display:flex; align-items:center; gap:8px;
+    margin-bottom: 14px;
+  }
+  .eyebrow .dot{ width:7px; height:7px; border-radius:50%; background: var(--accent); box-shadow: 0 0 8px var(--accent); }
+
+  h1{
+    font-family:'Space Grotesk', sans-serif;
+    font-weight:700;
+    font-size: clamp(32px, 5vw, 46px);
+    letter-spacing: -0.01em;
+    color: #f2f6f8;
+  }
+  .role{
+    font-family:'Space Grotesk', sans-serif;
+    color: var(--muted);
+    font-size: 16px;
+    margin-top: 6px;
+    font-weight:500;
+  }
+
+  .contact-row{
+    margin-top: 22px;
+    display:flex; flex-wrap:wrap; gap: 10px 18px;
+    font-family:'JetBrains Mono', monospace;
+    font-size: 12.5px;
+    color: var(--muted);
+  }
+  .contact-row span{ display:flex; align-items:center; gap:6px; }
+  .contact-row a{ color: var(--text); }
+  .contact-row a:hover{ color: var(--accent); }
+
+  /* ---------- LAYOUT ---------- */
+  .grid{
+    display:grid;
+    grid-template-columns: 300px 1fr;
+    gap: 22px;
+    margin-top: 22px;
+    align-items:start;
+  }
+  @media (max-width: 800px){
+    .grid{ grid-template-columns: 1fr; }
+  }
+
+  .panel{
+    border:1px solid var(--line);
+    background: var(--panel);
+    border-radius: 4px;
+    padding: 26px 24px;
+  }
+
+  /* section label = "detection tag" */
+  .tag-label{
+    font-family:'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    color: var(--tag);
+    border: 1px solid rgba(242,185,83,0.35);
+    background: rgba(242,185,83,0.06);
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    padding: 4px 9px;
+    border-radius: 3px;
+    margin-bottom: 16px;
+  }
+  .tag-label::before{ content:"▣"; font-size:10px; }
+  .tag-label .conf{ color: var(--muted); }
+
+  h2.section-title{
+    font-family:'Space Grotesk', sans-serif;
+    font-size: 12px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+
+  section + section{ margin-top: 34px; }
+
+  /* ---------- SIDEBAR ---------- */
+  .side-block + .side-block{ margin-top: 30px; }
+  .side-heading{
+    font-family:'Space Grotesk', sans-serif;
+    font-size: 13px;
+    letter-spacing:0.1em;
+    text-transform:uppercase;
+    color: var(--accent);
+    margin-bottom: 12px;
+    display:flex; align-items:center; gap:8px;
+  }
+  .side-heading::before{ content:"//"; color: var(--accent-dim); }
+
+  .edu-item + .edu-item{ margin-top: 16px; }
+  .edu-degree{ font-weight:600; color:#eef3f6; font-size:14px; }
+  .edu-school{ color: var(--muted); font-size: 13px; margin-top:2px; }
+  .edu-date{ font-family:'JetBrains Mono', monospace; font-size:11.5px; color: var(--tag); margin-top:4px; }
+
+  .skill-group{ margin-bottom: 14px; }
+  .skill-group:last-child{ margin-bottom:0; }
+  .skill-group-label{
+    font-family:'JetBrains Mono', monospace;
+    font-size: 11px; color: var(--muted); letter-spacing:0.04em;
+    margin-bottom: 7px;
+  }
+  .chips{ display:flex; flex-wrap:wrap; gap:6px; }
+  .chip{
+    font-family:'JetBrains Mono', monospace;
+    font-size: 11.5px;
+    padding: 4px 9px;
+    border-radius: 3px;
+    border: 1px solid var(--line);
+    background: var(--panel-2);
+    color: var(--text);
+  }
+
+  .cert-list{ list-style:none; }
+  .cert-list li{
+    position:relative;
+    padding-left: 16px;
+    font-size: 13px;
+    color: var(--text);
+  }
+  .cert-list li + li{ margin-top: 12px; }
+  .cert-list li::before{
+    content:"◆"; position:absolute; left:0; top:1px;
+    color: var(--accent); font-size: 9px;
+  }
+  .cert-org{ display:block; color: var(--muted); font-size: 11.5px; margin-top:2px; }
+
+  /* ---------- MAIN COLUMN ---------- */
+  .summary p{ color: #c7d2d9; font-size: 14.5px; }
+
+  .job{ position: relative; padding-left: 20px; border-left: 1px solid var(--line); }
+  .job + .job{ margin-top: 26px; }
+  .job::before{
+    content:""; position:absolute; left:-5px; top:4px;
+    width:9px; height:9px; background: var(--bg);
+    border: 2px solid var(--accent); border-radius:1px;
+  }
+  .job-head{ display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px 16px; align-items:baseline; }
+  .job-title{ font-family:'Space Grotesk', sans-serif; font-weight:600; font-size: 16px; color:#f2f6f8; }
+  .job-org{ color: var(--accent); font-size: 13.5px; font-weight:500; }
+  .job-meta{ font-family:'JetBrains Mono', monospace; font-size: 11.5px; color: var(--muted); white-space:nowrap; }
+  .job ul{ margin-top: 10px; padding-left: 18px; }
+  .job li{ font-size: 13.8px; color:#c7d2d9; margin-top: 6px; }
+  .job li::marker{ color: var(--accent-dim); }
+
+  .project{ border:1px solid var(--line); border-radius:4px; padding:18px 20px; background:var(--panel-2); }
+  .project + .project{ margin-top:14px; }
+  .project-title{ font-family:'Space Grotesk', sans-serif; font-weight:600; font-size:15px; color:#f2f6f8; margin-bottom:6px; }
+  .project p{ font-size: 13.5px; color: var(--muted); }
+  .stack-row{ margin-top:10px; display:flex; flex-wrap:wrap; gap:6px; }
+
+  footer{
+    margin-top: 40px;
+    text-align:center;
+    font-family:'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  @media print{
+    body{ background: white; color:#111; }
+    .frame-corner{ display:none; }
+  }
+
+  @media (prefers-reduced-motion: no-preference){
+    .job, .project, .panel{ transition: border-color 0.2s ease; }
+    .job:hover{ border-left-color: var(--accent); }
+    .project:hover{ border-color: var(--accent-dim); }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <span class="frame-corner fc-tl"></span>
+    <span class="frame-corner fc-tr"></span>
+    <span class="frame-corner fc-bl"></span>
+    <span class="frame-corner fc-br"></span>
+
+    <div class="eyebrow"><span class="dot"></span> TARGET ACQUIRED — CANDIDATE PROFILE</div>
+    <h1>Akbar Akbari</h1>
+    <div class="role">Computer Engineering Student · AI, Computer Vision &amp; Robotics</div>
+
+    <div class="contact-row">
+      <span>📍 Tehran, Iran</span>
+      <span>📞 +98 9xx xxx xxxx</span>
+      <span>✉ <a href="mailto:akbar.akbari@email.com">akbar.akbari@email.com</a></span>
+      <span>💼 <a href="https://linkedin.com/in/akbarakbari" target="_blank" rel="noopener">linkedin.com/in/akbarakbari</a></span>
+      <span>💻 <a href="https://github.com/akbarakbari" target="_blank" rel="noopener">github.com/akbarakbari</a></span>
+    </div>
+  </header>
+
+  <div class="grid">
+
+    <!-- SIDEBAR -->
+    <aside class="panel">
+
+      <div class="side-block">
+        <div class="side-heading">Education</div>
+        <div class="edu-item">
+          <div class="edu-degree">B.Sc. Computer Engineering</div>
+          <div class="edu-school">Islamic Azad University, Science and Research Branch</div>
+          <div class="edu-date">2023 – Present</div>
+        </div>
+        <div class="edu-item">
+          <div class="edu-degree">High School Diploma, Math &amp; Physics</div>
+          <div class="edu-school">Roozbeh High School</div>
+          <div class="edu-date">Graduated 2023</div>
+        </div>
+      </div>
+
+      <div class="side-block">
+        <div class="side-heading">Technical Skills</div>
+
+        <div class="skill-group">
+          <div class="skill-group-label">LANGUAGES</div>
+          <div class="chips">
+            <span class="chip">Python</span><span class="chip">C++</span>
+            <span class="chip">T-SQL</span><span class="chip">Java</span><span class="chip">Bash</span>
+          </div>
+        </div>
+
+        <div class="skill-group">
+          <div class="skill-group-label">FRAMEWORKS &amp; LIBRARIES</div>
+          <div class="chips">
+            <span class="chip">Flask</span><span class="chip">NumPy</span>
+            <span class="chip">Pandas</span><span class="chip">OpenCV</span>
+          </div>
+        </div>
+
+        <div class="skill-group">
+          <div class="skill-group-label">SYSTEMS &amp; TOOLS</div>
+          <div class="chips">
+            <span class="chip">Linux</span><span class="chip">Linux Server Admin</span><span class="chip">Git</span>
+          </div>
+        </div>
+
+        <div class="skill-group">
+          <div class="skill-group-label">CORE COMPETENCIES</div>
+          <div class="chips">
+            <span class="chip">Embedded Systems</span><span class="chip">Database Design</span>
+            <span class="chip">Data Analysis</span><span class="chip">Artificial Intelligence</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="side-block">
+        <div class="side-heading">Certifications</div>
+        <ul class="cert-list">
+          <li>SQL Server 2022 Database Development
+            <span class="cert-org">Tehran Institute of Technology (Mojtame Fanni)</span>
+          </li>
+          <li>Network+ (Network Infrastructure)
+            <span class="cert-org">Tehran Institute of Technology (Mojtame Fanni)</span>
+          </li>
+          <li>Data Analysis with Python
+            <span class="cert-org">Tehran Institute of Technology (Mojtame Fanni)</span>
+          </li>
+          <li>Advanced Algorithm Design
+            <span class="cert-org">University of Tehran (Summer of Code)</span>
+          </li>
+          <li>Artificial Intelligence Fundamentals
+            <span class="cert-org">University of Tehran (Summer of Code)</span>
+          </li>
+        </ul>
+      </div>
+
+    </aside>
+
+    <!-- MAIN -->
+    <main>
+
+      <section class="summary panel">
+        <span class="tag-label">SUMMARY <span class="conf">conf 0.99</span></span>
+        <p>Highly motivated Computer Engineering student with extensive hands-on experience in Artificial Intelligence, Computer Vision, and Robotics. Proven track record of developing functional systems, including full-stack chatbots, advanced robotics modules, and custom software extensions. Adept at Python and C++ development, with certified expertise in database development and network infrastructure from Tehran Institute of Technology. Passionate about solving complex algorithmic challenges and eager to contribute to cutting-edge technical internships globally.</p>
+      </section>
+
+      <section class="panel">
+        <span class="tag-label">EXPERIENCE <span class="conf">conf 0.97</span></span>
+
+        <div class="job">
+          <div class="job-head">
+            <div>
+              <div class="job-title">AI &amp; Computer Vision Developer</div>
+              <div class="job-org">Humanoid Robotics Team, Science &amp; Research Branch</div>
+            </div>
+            <div class="job-meta">Tehran, Iran · 1 Year</div>
+          </div>
+          <ul>
+            <li>Engineered computer vision pipelines leveraging OpenCV to optimize real-time object detection and tracking mechanisms for humanoid robots.</li>
+            <li>Implemented high-performance data processing routines using NumPy and Pandas to streamline sensor telemetry analysis.</li>
+            <li>Collaborated within a multidisciplinary team to integrate AI algorithms directly onto localized Linux server hardware.</li>
+          </ul>
+        </div>
+
+        <div class="job">
+          <div class="job-head">
+            <div>
+              <div class="job-title">Microcontroller &amp; Hardware Developer</div>
+              <div class="job-org">SRBL Robotics Team (Small Size League — SSL)</div>
+            </div>
+            <div class="job-meta">Tehran, Iran · 1 Year</div>
+          </div>
+          <ul>
+            <li>Programmed microcontrollers with specialized firmware to guarantee low-latency hardware execution and robust robot locomotion control.</li>
+            <li>Designed and executed localized tests to interface sensory modules with main computational boards, minimizing packet loss.</li>
+            <li>Applied low-level optimizations and used Git to maintain codebases and synchronize changes across active team streams.</li>
+          </ul>
+        </div>
+
+        <div class="job">
+          <div class="job-head">
+            <div>
+              <div class="job-title">Full-Stack Developer</div>
+              <div class="job-org">Tech Solutions Co.</div>
+            </div>
+            <div class="job-meta">Tehran, Iran · 3 Months</div>
+          </div>
+          <ul>
+            <li>Built and deployed an end-to-end responsive intelligent chatbot system from scratch using the Flask web framework.</li>
+            <li>Implemented relational database schemas using T-SQL to securely log, track, and manage user interactions and history profiles.</li>
+            <li>Managed version deployments and code integration pipelines using Git to ensure continuous, bug-free delivery cycles.</li>
+          </ul>
+        </div>
+
+        <div class="job">
+          <div class="job-head">
+            <div>
+              <div class="job-title">Programming Instructor</div>
+              <div class="job-org">Yasan Institute — deployed at Parsa Elementary School</div>
+            </div>
+            <div class="job-meta">Tehran, Iran · 1 Year</div>
+          </div>
+          <ul>
+            <li>Instructed young students in fundamental algorithmic logic and programming concepts via an engaging, structured curriculum.</li>
+            <li>Designed practical coding exercises that boosted class participation and established a solid foundational technical pipeline.</li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="panel">
+        <span class="tag-label">KEY PROJECTS <span class="conf">conf 0.95</span></span>
+
+        <div class="project">
+          <div class="project-title">Full-Stack Music Player Platform</div>
+          <p>A customizable, feature-rich web platform for music streaming, built with Python, a backend database, and an interactive UI.</p>
+          <div class="stack-row">
+            <span class="chip">Python</span><span class="chip">Database</span><span class="chip">Web UI</span>
+          </div>
+        </div>
+
+        <div class="project">
+          <div class="project-title">Minecraft Server Management Plugin</div>
+          <p>An advanced server-side Java plugin handling secure player authentication, user session states, and real-time activity logging.</p>
+          <div class="stack-row">
+            <span class="chip">Java</span><span class="chip">Server-side</span><span class="chip">Auth</span>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <footer>&lt; END OF PROFILE — LAST INDEXED: 2026 /&gt;</footer>
+
+</div>
+</body>
+</html>
